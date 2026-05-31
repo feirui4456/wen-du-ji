@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>全透明外围火星温度挂件</title>
+    <title>高辨识度全透明等高温度挂件</title>
     <style>
         * {
             box-sizing: border-box;
@@ -11,7 +11,7 @@
             padding: 0;
         }
 
-        /* 核心修改：将图框外部的网页 body 彻底设为全透明，无任何底色 */
+        /* 外层完全透明，无底色 */
         body {
             background: transparent !important; 
             display: flex;
@@ -22,7 +22,7 @@
             overflow: hidden;
         }
 
-        /* 严格卡死主图框 240px * 100px */
+        /* 严格限制 240px * 100px */
         .widget-wrapper {
             position: relative;
             width: 240px;
@@ -30,16 +30,17 @@
             perspective: 1000px;
         }
 
-        /* 组件图框：内部也是透明的，仅保留微光橙色边框与磨砂滤镜 */
+        /* 组件主容器：保持全透明，加深边框投影以在浅色背景下现形 */
         .widget-container {
             position: relative;
             width: 100%;
             height: 100%;
             background: transparent; 
-            border: 1px solid rgba(255, 94, 0, 0.35); 
+            border: 1px solid rgba(255, 85, 0, 0.4); 
             border-radius: 12px;
             overflow: hidden;
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            /* 复合阴影：既有深色大范围阴影，又有橙色微光，确保在任何背景下都能看出框线 */
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25), inset 0 0 8px rgba(255, 85, 0, 0.1);
             backdrop-filter: blur(8px); 
             -webkit-backdrop-filter: blur(8px);
         }
@@ -55,20 +56,20 @@
             z-index: 1;
         }
 
-        /* 烟雾特效 */
+        /* 烟雾层 */
         .smoke-box {
             position: absolute;
             width: 100%;
             height: 100%;
             bottom: -20px;
             filter: blur(12px); 
-            opacity: 0.4;
+            opacity: 0.45;
         }
 
         .smoke-puff {
             position: absolute;
             bottom: 0;
-            background: radial-gradient(circle, rgba(255, 94, 0, 0.35) 0%, rgba(255, 68, 0, 0.05) 60%, transparent 100%);
+            background: radial-gradient(circle, rgba(255, 94, 0, 0.4) 0%, rgba(255, 68, 0, 0.08) 60%, transparent 100%);
             border-radius: 50%;
             animation: smokeRise 6s infinite ease-out;
         }
@@ -83,7 +84,7 @@
             100% { transform: translateY(-80px) scale(1.4) rotate(45deg); opacity: 0; }
         }
 
-        /* 巨型粒子火星 */
+        /* 火星粒子 */
         .spark-box {
             position: absolute;
             width: 100%;
@@ -126,7 +127,7 @@
             padding: 0 16px;
         }
 
-        /* 展示主界面（左中右等高） */
+        /* 视图 A：左中右等高平衡面板 */
         .view-display {
             opacity: 1;
             transform: scale(1);
@@ -141,7 +142,7 @@
             pointer-events: none;
         }
 
-        /* 左侧图标 */
+        /* 1. 左翼图标区 */
         .left-zone {
             display: flex;
             align-items: center;
@@ -151,29 +152,30 @@
 
         .icon-trigger {
             cursor: pointer;
-            width: 30px;
-            height: 30px;
-            background: rgba(255, 68, 0, 0.2);
-            border: 1px solid rgba(255, 68, 0, 0.4);
+            width: 32px;
+            height: 32px;
+            /* 调整图标背景色与深色描边，确保在白色背景下可见 */
+            background: rgba(22, 26, 33, 0.6); 
+            border: 1px solid rgba(255, 68, 0, 0.6);
             border-radius: 8px;
             display: flex;
             justify-content: center;
             align-items: center;
-            transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            transition: transform 0.2s, background 0.2s;
         }
         .icon-trigger:hover {
             transform: scale(1.05);
-            background: rgba(255, 68, 0, 0.35);
-            box-shadow: 0 0 10px rgba(255, 68, 0, 0.5);
+            background: rgba(22, 26, 33, 0.8);
         }
         .icon-trigger svg {
             width: 18px;
             height: 18px;
             fill: #ff5500;
-            filter: drop-shadow(0 0 4px rgba(255, 85, 0, 0.9));
+            filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
         }
 
-        /* 中间文字 */
+        /* 2. 中间文字标签区 */
         .center-zone {
             flex: 1;
             display: flex;
@@ -185,7 +187,7 @@
 
         .label {
             font-size: 13px; 
-            font-weight: 600;
+            font-weight: 700;
             color: #ffffff; 
             text-transform: uppercase;
             letter-spacing: 1px;
@@ -194,11 +196,14 @@
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
-            /* 浓重立体阴影：确保在任何颜色的网页背景下都清晰可见 */
-            text-shadow: 0 2px 5px rgba(0,0,0,0.9), 0 1px 2px rgba(0,0,0,0.9);
+            /* 【抗隐形核心】：通过多重重叠阴影构建一圈黑色护边，无视任何浅色背景 */
+            text-shadow: 
+                -1px -1px 0 #000,  1px -1px 0 #000, 
+                -1px  1px 0 #000,  1px  1px 0 #000,
+                 0px  2px 4px rgba(0,0,0,0.8);
         }
 
-        /* 右侧大字号数字 */
+        /* 3. 右翼大数字区 */
         .right-zone {
             display: flex;
             align-items: center;
@@ -213,28 +218,32 @@
 
         .value {
             font-size: 34px; 
-            font-weight: 800;
+            font-weight: 900;
             color: #ffffff;
             line-height: 1; 
-            background: linear-gradient(180deg, #ffffff 40%, #ffc4a0 100%);
+            /* 略微收敛渐变，保证高亮 */
+            background: linear-gradient(180deg, #ffffff 30%, #ffcaa7 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+            /* 数字防隐形黑阴影 */
+            filter: drop-shadow(1px 1px 0px #000) drop-shadow(-1px -1px 0px #000) drop-shadow(0px 3px 6px rgba(0,0,0,0.8));
             font-family: 'Helvetica Neue', Arial, sans-serif;
         }
 
         .unit {
             font-size: 15px;
             font-weight: bold;
-            color: #ff6600;
-            margin-left: 1px;
+            color: #ff5500;
+            margin-left: 2px;
             line-height: 1;
-            text-shadow: 0 2px 5px rgba(0,0,0,0.6);
+            /* 单位防隐形黑阴影 */
+            text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
         }
 
-        /* ================= 设置面板（弹窗维持微透黑，保障操作输入时的识别率） ================= */
+        /* ================= 视图 B：配置面板（为了操作安全，直接采用高内聚深色块遮罩） ================= */
         .view-config {
-            background: rgba(15, 17, 21, 0.96);
+            background: #161a21;
+            border-radius: 12px;
             opacity: 0;
             transform: scale(1.1);
             pointer-events: none;
@@ -322,3 +331,107 @@
                     <div class="spark"></div>
                     <div class="spark"></div>
                     <div class="spark"></div>
+                </div>
+            </div>
+
+            <div class="panel view-display" id="viewDisplay">
+                
+                <div class="left-zone">
+                    <div class="icon-trigger" id="btnTrigger" title="点击打开设置">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M15,13V5c0-1.66-1.34-3-3-3S9,3.34,9,5v8c-1.21,0.91-2,2.37-2,4c0,2.76,2.24,5,5,5s5-2.24,5-5C17,15.37,16.21,13.91,15,13z M12,4c0.55,0,1,0.45,1,1v3h-2V5C11,4.45,11.45,4,12,4z M12,19c-1.66,0-3-1.34-3-3c0-1.01,0.51-1.91,1.29-2.46L11,13V10h2v3.54l0.71,0.5C14.49,14.09,15,14.99,15,16C15,17.66,13.66,19,12,19z"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="center-zone">
+                    <span class="label" id="lblText">Core Temp</span>
+                </div>
+
+                <div class="right-zone">
+                    <div class="value-group">
+                        <span class="value" id="lblTemp">180</span>
+                        <span class="unit">°C</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="panel view-config" id="viewConfig">
+                <div class="config-row">
+                    <label>文本:</label>
+                    <input type="text" class="text-input" id="inputText" maxlength="20" placeholder="如: Core Temp">
+                </div>
+                <div class="config-row">
+                    <label>温度:</label>
+                    <input type="number" class="temp-input" id="inputTemp" min="-99" max="999">
+                    
+                    <div class="btn-group">
+                        <button class="btn-action btn-cancel" id="btnCancel">取消</button>
+                        <button class="btn-action btn-save" id="btnSave">确定</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const viewDisplay = document.getElementById('viewDisplay');
+        const viewConfig = document.getElementById('viewConfig');
+        const btnTrigger = document.getElementById('btnTrigger');
+        const btnSave = document.getElementById('btnSave');
+        const btnCancel = document.getElementById('btnCancel');
+        
+        const lblText = document.getElementById('lblText');
+        const lblTemp = document.getElementById('lblTemp');
+        const inputText = document.getElementById('inputText');
+        const inputTemp = document.getElementById('inputTemp');
+
+        function initWidget() {
+            const savedText = localStorage.getItem('widget_ultra_text');
+            const savedTemp = localStorage.getItem('widget_ultra_temp');
+            
+            lblText.innerText = savedText !== null ? savedText : "Core Temp";
+            lblTemp.innerText = savedTemp !== null ? savedTemp : "180";
+        }
+
+        btnTrigger.addEventListener('click', () => {
+            inputText.value = lblText.innerText;
+            inputTemp.value = lblTemp.innerText;
+            
+            viewDisplay.className = 'panel view-display hidden';
+            viewConfig.className = 'panel view-config active';
+            inputText.focus();
+        });
+
+        btnCancel.addEventListener('click', () => {
+            viewConfig.className = 'panel view-config';
+            viewDisplay.className = 'panel view-display';
+        });
+
+        btnSave.addEventListener('click', () => {
+            const targetText = inputText.value.trim();
+            const targetTemp = inputTemp.value.trim();
+            
+            if(targetText !== "") {
+                localStorage.setItem('widget_ultra_text', targetText);
+                lblText.innerText = targetText;
+            }
+            if(targetTemp !== "") {
+                localStorage.setItem('widget_ultra_temp', targetTemp);
+                lblTemp.innerText = targetTemp;
+            }
+            
+            viewConfig.className = 'panel view-config';
+            viewDisplay.className = 'panel view-display';
+        });
+
+        viewConfig.addEventListener('keydown', (e) => {
+            if(e.key === 'Enter') btnSave.click();
+        });
+
+        initWidget();
+    </script>
+</body>
+</html>
