@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>等高三段式透明火星温度挂件</title>
+    <title>全透明外围火星温度挂件</title>
     <style>
         * {
             box-sizing: border-box;
@@ -11,17 +11,18 @@
             padding: 0;
         }
 
+        /* 核心修改：将图框外部的网页 body 彻底设为全透明，无任何底色 */
         body {
-            /* 页面背景只用于演示，组件本身是全透明的 */
-            background-color: #0f1115; 
+            background: transparent !important; 
             display: flex;
             justify-content: center;
             align-items: center;
             height: 100vh;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            overflow: hidden;
         }
 
-        /* 严格限制 240px * 100px 视窗 */
+        /* 严格卡死主图框 240px * 100px */
         .widget-wrapper {
             position: relative;
             width: 240px;
@@ -29,21 +30,21 @@
             perspective: 1000px;
         }
 
-        /* 主容器：【核心修改】背景完全透明，仅保留雾面毛玻璃和微光边框 */
+        /* 组件图框：内部也是透明的，仅保留微光橙色边框与磨砂滤镜 */
         .widget-container {
             position: relative;
             width: 100%;
             height: 100%;
-            background: transparent; /* 纯透明 */
-            border: 1px solid rgba(255, 94, 0, 0.3); /* 加深边框，提升透明状态下的轮廓感 */
+            background: transparent; 
+            border: 1px solid rgba(255, 94, 0, 0.35); 
             border-radius: 12px;
             overflow: hidden;
-            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.4);
-            backdrop-filter: blur(10px); /* 磨砂玻璃特效，底图透过时会自带高级模糊 */
-            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(8px); 
+            -webkit-backdrop-filter: blur(8px);
         }
 
-        /* ================= FX 动效层 ================= */
+        /* ================= FX 动态特效层 ================= */
         .fx-canvas {
             position: absolute;
             top: 0;
@@ -54,7 +55,7 @@
             z-index: 1;
         }
 
-        /* 烟雾特效层 */
+        /* 烟雾特效 */
         .smoke-box {
             position: absolute;
             width: 100%;
@@ -82,7 +83,7 @@
             100% { transform: translateY(-80px) scale(1.4) rotate(45deg); opacity: 0; }
         }
 
-        /* 火星流体层 */
+        /* 巨型粒子火星 */
         .spark-box {
             position: absolute;
             width: 100%;
@@ -113,7 +114,7 @@
             100% { transform: translateY(-110px) translateX(10px) scale(0.4) rotate(180deg); opacity: 0; }
         }
 
-        /* ================= 前景视图布局层 ================= */
+        /* ================= 内容排版层 ================= */
         .panel {
             position: absolute;
             top: 0;
@@ -125,7 +126,7 @@
             padding: 0 16px;
         }
 
-        /* 视图 A：左-中-右 水平等高横排 */
+        /* 展示主界面（左中右等高） */
         .view-display {
             opacity: 1;
             transform: scale(1);
@@ -140,7 +141,7 @@
             pointer-events: none;
         }
 
-        /* 1. 左侧：温度计区 */
+        /* 左侧图标 */
         .left-zone {
             display: flex;
             align-items: center;
@@ -172,7 +173,7 @@
             filter: drop-shadow(0 0 4px rgba(255, 85, 0, 0.9));
         }
 
-        /* 2. 中间：文字标签区 */
+        /* 中间文字 */
         .center-zone {
             flex: 1;
             display: flex;
@@ -185,7 +186,7 @@
         .label {
             font-size: 13px; 
             font-weight: 600;
-            color: #ffffff; /* 改为白色纯显，保障在复杂的网页背景上的清晰度 */
+            color: #ffffff; 
             text-transform: uppercase;
             letter-spacing: 1px;
             text-align: center;
@@ -193,11 +194,11 @@
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
-            /* 增强黑阴影底衬，防止背景色干扰导致看不清文字 */
+            /* 浓重立体阴影：确保在任何颜色的网页背景下都清晰可见 */
             text-shadow: 0 2px 5px rgba(0,0,0,0.9), 0 1px 2px rgba(0,0,0,0.9);
         }
 
-        /* 3. 右侧：巨型数字区 */
+        /* 右侧大字号数字 */
         .right-zone {
             display: flex;
             align-items: center;
@@ -231,7 +232,7 @@
             text-shadow: 0 2px 5px rgba(0,0,0,0.6);
         }
 
-        /* ================= 视图 B：配置面板（为了操作方便，此处仍维持深色微透） ================= */
+        /* ================= 设置面板（弹窗维持微透黑，保障操作输入时的识别率） ================= */
         .view-config {
             background: rgba(15, 17, 21, 0.96);
             opacity: 0;
@@ -321,107 +322,3 @@
                     <div class="spark"></div>
                     <div class="spark"></div>
                     <div class="spark"></div>
-                </div>
-            </div>
-
-            <div class="panel view-display" id="viewDisplay">
-                
-                <div class="left-zone">
-                    <div class="icon-trigger" id="btnTrigger" title="点击打开设置">
-                        <svg viewBox="0 0 24 24">
-                            <path d="M15,13V5c0-1.66-1.34-3-3-3S9,3.34,9,5v8c-1.21,0.91-2,2.37-2,4c0,2.76,2.24,5,5,5s5-2.24,5-5C17,15.37,16.21,13.91,15,13z M12,4c0.55,0,1,0.45,1,1v3h-2V5C11,4.45,11.45,4,12,4z M12,19c-1.66,0-3-1.34-3-3c0-1.01,0.51-1.91,1.29-2.46L11,13V10h2v3.54l0.71,0.5C14.49,14.09,15,14.99,15,16C15,17.66,13.66,19,12,19z"/>
-                        </svg>
-                    </div>
-                </div>
-
-                <div class="center-zone">
-                    <span class="label" id="lblText">Core Temp</span>
-                </div>
-
-                <div class="right-zone">
-                    <div class="value-group">
-                        <span class="value" id="lblTemp">180</span>
-                        <span class="unit">°C</span>
-                    </div>
-                </div>
-
-            </div>
-
-            <div class="panel view-config" id="viewConfig">
-                <div class="config-row">
-                    <label>文本:</label>
-                    <input type="text" class="text-input" id="inputText" maxlength="20" placeholder="如: Core Temp">
-                </div>
-                <div class="config-row">
-                    <label>温度:</label>
-                    <input type="number" class="temp-input" id="inputTemp" min="-99" max="999">
-                    
-                    <div class="btn-group">
-                        <button class="btn-action btn-cancel" id="btnCancel">取消</button>
-                        <button class="btn-action btn-save" id="btnSave">确定</button>
-                    </div>
-                </div>
-            </div>
-
-        </div>
-    </div>
-
-    <script>
-        const viewDisplay = document.getElementById('viewDisplay');
-        const viewConfig = document.getElementById('viewConfig');
-        const btnTrigger = document.getElementById('btnTrigger');
-        const btnSave = document.getElementById('btnSave');
-        const btnCancel = document.getElementById('btnCancel');
-        
-        const lblText = document.getElementById('lblText');
-        const lblTemp = document.getElementById('lblTemp');
-        const inputText = document.getElementById('inputText');
-        const inputTemp = document.getElementById('inputTemp');
-
-        function initWidget() {
-            const savedText = localStorage.getItem('widget_user_text_trans');
-            const savedTemp = localStorage.getItem('widget_user_temp_trans');
-            
-            lblText.innerText = savedText !== null ? savedText : "Core Temp";
-            lblTemp.innerText = savedTemp !== null ? savedTemp : "180";
-        }
-
-        btnTrigger.addEventListener('click', () => {
-            inputText.value = lblText.innerText;
-            inputTemp.value = lblTemp.innerText;
-            
-            viewDisplay.className = 'panel view-display hidden';
-            viewConfig.className = 'panel view-config active';
-            inputText.focus();
-        });
-
-        btnCancel.addEventListener('click', () => {
-            viewConfig.className = 'panel view-config';
-            viewDisplay.className = 'panel view-display';
-        });
-
-        btnSave.addEventListener('click', () => {
-            const targetText = inputText.value.trim();
-            const targetTemp = inputTemp.value.trim();
-            
-            if(targetText !== "") {
-                localStorage.setItem('widget_user_text_trans', targetText);
-                lblText.innerText = targetText;
-            }
-            if(targetTemp !== "") {
-                localStorage.setItem('widget_user_temp_trans', targetTemp);
-                lblTemp.innerText = targetTemp;
-            }
-            
-            viewConfig.className = 'panel view-config';
-            viewDisplay.className = 'panel view-display';
-        });
-
-        viewConfig.addEventListener('keydown', (e) => {
-            if(e.key === 'Enter') btnSave.click();
-        });
-
-        initWidget();
-    </script>
-</body>
-</html>
